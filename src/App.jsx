@@ -3,10 +3,10 @@ import {
   Search, Play, Download, X, Star, Clock, 
   Calendar, ChevronRight, Filter, Heart, 
   Zap, Smile, Frown, CloudRain, Info, HardDrive, 
-  Monitor, ShieldCheck
+  Monitor, ShieldCheck, Mail, Lock, User, ArrowRight
 } from 'lucide-react';
 
-// --- MOCK DATA (Simulating MongoDB Response) ---
+// --- MOCK DATA (Same as before) ---
 const MOVIES_DB = [
   {
     id: 1,
@@ -129,17 +129,12 @@ const MovieCard = ({ movie, onClick }) => {
       onClick={() => onClick(movie)}
       className="group relative h-[380px] w-full cursor-pointer overflow-hidden rounded-xl bg-gray-900 shadow-2xl transition-all duration-300 hover:scale-[1.02] hover:shadow-purple-500/10"
     >
-      {/* Image */}
       <img 
         src={movie.poster} 
         alt={movie.title} 
         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100"
       />
-      
-      {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-900/40 to-transparent" />
-
-      {/* Content */}
       <div className="absolute bottom-0 left-0 w-full p-5 translate-y-2 transition-transform duration-300 group-hover:translate-y-0">
         <div className="mb-2 flex flex-wrap gap-2">
           {movie.moods.slice(0, 2).map((mood, idx) => (
@@ -163,10 +158,10 @@ const MovieCard = ({ movie, onClick }) => {
 };
 
 // 3. Navigation Bar
-const Navbar = ({ onSearch, searchTerm }) => (
+const Navbar = ({ onSearch, searchTerm, onNavigate, isLoggedIn, onLogout }) => (
   <nav className="sticky top-0 z-50 w-full border-b border-white/5 bg-gray-950/80 backdrop-blur-md">
     <div className="container mx-auto flex items-center justify-between px-6 py-4">
-      <div className="flex items-center gap-2 cursor-pointer" onClick={() => window.location.reload()}>
+      <div className="flex items-center gap-2 cursor-pointer" onClick={() => onNavigate('browse')}>
         <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center">
           <Play fill="white" className="text-white h-4 w-4" />
         </div>
@@ -181,20 +176,106 @@ const Navbar = ({ onSearch, searchTerm }) => (
           type="text" 
           value={searchTerm}
           onChange={(e) => onSearch(e.target.value)}
-          placeholder="Try 'Sad + Drama' or 'Action + 90s'..." 
+          placeholder="Try 'Sad + Drama'..." 
           className="w-full rounded-full bg-gray-900 border border-gray-800 py-2.5 pl-10 pr-4 text-sm text-gray-200 focus:border-purple-500/50 focus:bg-gray-800 focus:outline-none focus:ring-4 focus:ring-purple-500/10 transition-all placeholder:text-gray-600"
         />
       </div>
 
       <div className="flex items-center gap-4">
-        <button className="hidden sm:block text-sm font-medium text-gray-400 hover:text-white transition-colors">Log In</button>
-        <button className="rounded-full bg-white px-5 py-2 text-sm font-bold text-gray-950 hover:bg-gray-200 transition-colors">Sign Up</button>
+        {isLoggedIn ? (
+           <div className="flex items-center gap-4">
+             <div className="h-8 w-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 border-2 border-white/20" />
+             <button onClick={onLogout} className="text-sm font-medium text-gray-400 hover:text-white transition-colors">Log Out</button>
+           </div>
+        ) : (
+          <>
+            <button onClick={() => onNavigate('login')} className="hidden sm:block text-sm font-medium text-gray-400 hover:text-white transition-colors">Log In</button>
+            <button onClick={() => onNavigate('register')} className="rounded-full bg-white px-5 py-2 text-sm font-bold text-gray-950 hover:bg-gray-200 transition-colors">Sign Up</button>
+          </>
+        )}
       </div>
     </div>
   </nav>
 );
 
-// 4. Download Page
+// 4. Auth Page Component (New)
+const AuthPage = ({ type, onNavigate, onLogin }) => {
+  const isLogin = type === 'login';
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background Ambience */}
+      <div className="absolute inset-0 bg-gray-950">
+        <div className="absolute -top-20 -left-20 w-96 h-96 bg-purple-600/20 rounded-full blur-[100px]" />
+        <div className="absolute top-40 right-0 w-72 h-72 bg-blue-600/10 rounded-full blur-[80px]" />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md bg-gray-900/50 backdrop-blur-xl border border-white/10 p-8 rounded-2xl shadow-2xl animate-scale-up">
+        
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-purple-600 to-blue-600 mb-4 shadow-lg shadow-purple-500/30">
+            <Zap fill="white" className="text-white h-6 w-6" />
+          </div>
+          <h2 className="text-3xl font-bold text-white mb-2">{isLogin ? "Welcome Back" : "Join MoodFlix"}</h2>
+          <p className="text-gray-400 text-sm">
+            {isLogin ? "Enter your credentials to access your account." : "Discover movies based on your true emotions."}
+          </p>
+        </div>
+
+        {/* Form */}
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onLogin(); }}>
+          
+          {!isLogin && (
+            <div className="group relative">
+              <User className="absolute left-3 top-3.5 text-gray-500 group-focus-within:text-purple-400 transition-colors" size={18} />
+              <input 
+                type="text" 
+                placeholder="Full Name" 
+                className="w-full bg-gray-950/50 border border-gray-800 rounded-lg py-3 pl-10 pr-4 text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all placeholder:text-gray-600"
+              />
+            </div>
+          )}
+
+          <div className="group relative">
+            <Mail className="absolute left-3 top-3.5 text-gray-500 group-focus-within:text-purple-400 transition-colors" size={18} />
+            <input 
+              type="email" 
+              placeholder="Email Address" 
+              className="w-full bg-gray-950/50 border border-gray-800 rounded-lg py-3 pl-10 pr-4 text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all placeholder:text-gray-600"
+            />
+          </div>
+
+          <div className="group relative">
+            <Lock className="absolute left-3 top-3.5 text-gray-500 group-focus-within:text-purple-400 transition-colors" size={18} />
+            <input 
+              type="password" 
+              placeholder="Password" 
+              className="w-full bg-gray-950/50 border border-gray-800 rounded-lg py-3 pl-10 pr-4 text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all placeholder:text-gray-600"
+            />
+          </div>
+
+          <button className="w-full bg-white text-gray-950 font-bold py-3 rounded-lg hover:bg-purple-50 transition-all hover:scale-[1.02] flex items-center justify-center gap-2 mt-2">
+            {isLogin ? "Sign In" : "Create Account"} <ArrowRight size={18} />
+          </button>
+        </form>
+
+        {/* Footer */}
+        <div className="mt-6 text-center text-sm text-gray-500">
+          {isLogin ? "Don't have an account? " : "Already have an account? "}
+          <button 
+            onClick={() => onNavigate(isLogin ? 'register' : 'login')}
+            className="text-purple-400 hover:text-purple-300 font-semibold hover:underline"
+          >
+            {isLogin ? "Sign up" : "Log in"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 5. Download Page
 const DownloadPage = ({ movie, onBack }) => {
   return (
     <div className="min-h-screen bg-gray-950 text-white animate-fade-in pb-20">
@@ -260,37 +341,27 @@ const DownloadPage = ({ movie, onBack }) => {
             </div>
           ))}
         </div>
-        
-        <div className="mt-8 p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg text-yellow-200 text-sm flex gap-3">
-          <Info className="shrink-0" size={18} />
-          <p>Links are generated securely. Please ensure you have the appropriate rights to download this content. This is a demo application.</p>
-        </div>
       </div>
     </div>
   );
 }
 
-// 5. Main App Logic
+// 6. Main App Logic
 const App = () => {
   const [activeMovie, setActiveMovie] = useState(null);
-  const [view, setView] = useState('browse'); // 'browse' | 'details' | 'download'
+  const [view, setView] = useState('browse'); // 'browse' | 'details' | 'download' | 'login' | 'register'
   const [searchTerm, setSearchTerm] = useState('');
   const [activeMood, setActiveMood] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   // Discovery Engine Logic
   const filteredMovies = useMemo(() => {
     let result = MOVIES_DB;
-
-    // 1. Mood Chip Filter
     if (activeMood) {
       result = result.filter(m => m.moods.includes(activeMood));
     }
-
-    // 2. Search Logic (Complex)
     if (searchTerm.trim()) {
       const lowerSearch = searchTerm.toLowerCase();
-      
-      // Check for "AND" logic (e.g. "love + drama")
       if (lowerSearch.includes('+')) {
         const terms = lowerSearch.split('+').map(t => t.trim());
         result = result.filter(movie => {
@@ -298,7 +369,6 @@ const App = () => {
           return terms.every(term => combinedMeta.includes(term));
         });
       } else {
-        // Standard search
         result = result.filter(movie => 
           movie.title.toLowerCase().includes(lowerSearch) ||
           movie.moods.some(m => m.toLowerCase().includes(lowerSearch)) ||
@@ -306,7 +376,6 @@ const App = () => {
         );
       }
     }
-
     return result;
   }, [searchTerm, activeMood]);
 
@@ -316,7 +385,11 @@ const App = () => {
   };
 
   const startDownload = () => {
-    setView('download');
+    if (!isLoggedIn) {
+      setView('login'); // Force login before download
+    } else {
+      setView('download');
+    }
   };
 
   const closeDetails = () => {
@@ -324,14 +397,29 @@ const App = () => {
     setActiveMovie(null);
   };
 
-  // If showing Download Page
+  const handleLogin = () => {
+    setIsLoggedIn(true);
+    setView('browse'); // Redirect to home after login
+  };
+
+  // --- VIEW ROUTING ---
+  if (view === 'login' || view === 'register') {
+    return <AuthPage type={view} onNavigate={setView} onLogin={handleLogin} />;
+  }
+
   if (view === 'download' && activeMovie) {
     return <DownloadPage movie={activeMovie} onBack={() => setView('details')} />;
   }
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100 font-sans selection:bg-purple-500/30">
-      <Navbar onSearch={setSearchTerm} searchTerm={searchTerm} />
+      <Navbar 
+        onSearch={setSearchTerm} 
+        searchTerm={searchTerm} 
+        onNavigate={setView}
+        isLoggedIn={isLoggedIn}
+        onLogout={() => setIsLoggedIn(false)}
+      />
 
       {/* Hero Section */}
       {!activeMood && !searchTerm && (
@@ -369,8 +457,6 @@ const App = () => {
 
       {/* Main Content Area */}
       <main className="container mx-auto px-6 py-12">
-        
-        {/* Mood Chips */}
         <div className="mb-10">
           <h2 className="text-gray-400 text-sm font-bold uppercase tracking-widest mb-4">I want to feel...</h2>
           <div className="flex flex-wrap gap-3">
@@ -390,7 +476,6 @@ const App = () => {
           </div>
         </div>
 
-        {/* Results Header */}
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-2xl font-bold text-white flex items-center gap-2">
             {searchTerm ? `Results for "${searchTerm}"` : activeMood ? `${activeMood} Movies` : "Trending Now"}
@@ -401,7 +486,6 @@ const App = () => {
           </div>
         </div>
 
-        {/* Grid */}
         {filteredMovies.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {filteredMovies.map(movie => (
@@ -419,7 +503,7 @@ const App = () => {
         )}
       </main>
 
-      {/* Details Modal / Overlay */}
+      {/* Details Modal */}
       {view === 'details' && activeMovie && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/80 backdrop-blur-sm animate-fade-in" onClick={closeDetails} />
@@ -432,7 +516,6 @@ const App = () => {
               <X size={20} />
             </button>
 
-            {/* Modal Hero */}
             <div className="relative h-[400px]">
               <img src={activeMovie.backdrop} className="w-full h-full object-cover" alt="Backdrop" />
               <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent" />
@@ -453,7 +536,6 @@ const App = () => {
               </div>
             </div>
 
-            {/* Modal Body */}
             <div className="p-8 md:p-12 flex flex-col md:flex-row gap-12">
               <div className="flex-1">
                 <p className="text-lg text-gray-300 leading-relaxed mb-8">
@@ -501,9 +583,6 @@ const App = () => {
         </div>
       )}
       
-      {/* Corrected style tag: removed 'jsx' and 'global' attributes 
-        which are specific to Next.js/styled-jsx and cause warnings in standard React.
-      */}
       <style>{`
         @keyframes fade-in {
           from { opacity: 0; }
